@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thenuli</title>
+<title>For Thenuli ♡</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +50,7 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.35);
     position: relative;
     z-index: 2;
+    transition: all 0.5s ease-in-out;
 }
 
 .card::before {
@@ -78,6 +79,85 @@ h1 {
     margin: 16px 0 12px 0;
     color: #560E0C;
     letter-spacing: -0.5px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #2D0807;
+    margin-top: 14px;
+    margin-bottom: 24px;
+    opacity: 0.9;
+}
+
+/* Lock Screen Input Form */
+.lock-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.pass-input {
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(86, 14, 12, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 16px;
+    text-align: center;
+    color: #560E0C;
+    outline: none;
+    width: 80%;
+    letter-spacing: 1px;
+    transition: border 0.3s;
+}
+
+.pass-input:focus {
+    border-color: #560E0C;
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.unlock-btn {
+    background: #560E0C;
+    color: #A9C5D8;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.unlock-btn:hover {
+    background: #380000;
+    transform: scale(1.03);
+}
+
+.error-msg {
+    color: #8B0000;
+    font-size: 13px;
+    font-style: italic;
+    min-height: 18px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.error-msg.visible {
+    opacity: 1;
+}
+
+/* Hidden content styling */
+.hidden-content {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.hidden-content.active {
+    display: block;
+    opacity: 1;
 }
 
 .message {
@@ -144,21 +224,59 @@ h1 {
 <div class="heart-bg" style="bottom: 25%; right: 8%; animation-delay: 1s;">♡</div>
 
 <div class="card" id="card">
-    <div class="heart" onclick="spawnHeart(event)">♡</div>
-    <h1>Ciao, amore</h1>
-    <p class="message">
-        Non so nemmeno come tu abbia fatto a diventare così importante per me in così poco tempo, ma so solo che da quando ci sei tu, il mio mondo è molto più colorato. Giuro non so come spiegarti quanto sono felice con te. Giuro uno sguardo e vedo il mio mondo nei tuoi occhi.
-    </p>
-    <div class="signature">
-        Ti amo tantissimo amoremio💕
+    <!-- Lock Screen Section -->
+    <div id="lockScreen">
+        <div class="heart">🔒</div>
+        <p class="subtitle">Inserisci la data giusta per entrare</p>
+        
+        <form class="lock-form" onsubmit="checkPasscode(event)">
+            <input type="text" id="passInput" class="pass-input" placeholder="GG/MM/AAAA" autocomplete="off" />
+            <button type="submit" class="unlock-btn">Apri</button>
+        </form>
+        <div id="errorMsg" class="error-msg">Data non corretta, riprova ♡</div>
     </div>
-    <div class="divider"></div>
-    <div class="date-stamp">
-        02/11/2026
+
+    <!-- Main Message Section (Revealed on Unlock) -->
+    <div id="letterContent" class="hidden-content">
+        <div class="heart" onclick="spawnHeart(event)">♡</div>
+        <h1>Ciao, amore</h1>
+        <p class="message">
+            Non so nemmeno come tu abbia fatto a diventare così importante per me in così poco tempo, ma so solo che da quando ci sei tu, il mio mondo è molto più colorato. Giuro non so come spiegarti quanto sono felice con te. Giuro uno sguardo e vedo il mio mondo nei tuoi occhi.
+        </p>
+        <div class="signature">
+            Ti amo tantissimo amoremio💕
+        </div>
+        <div class="divider"></div>
+        <div class="date-stamp">
+            02/11/2026
+        </div>
     </div>
 </div>
 
 <script>
+function checkPasscode(e) {
+    e.preventDefault();
+    const input = document.getElementById('passInput').value.trim().replace(/\s+/g, '');
+    const errorMsg = document.getElementById('errorMsg');
+    
+    // Accepts 02/11/2026, 02-11-2026, 02.11.2026, or 02112026
+    const validInputs = ['02/11/2026', '02-11-2026', '02.11.2026', '02112026'];
+
+    if (validInputs.includes(input)) {
+        const lockScreen = document.getElementById('lockScreen');
+        const letterContent = document.getElementById('letterContent');
+        
+        lockScreen.style.opacity = '0';
+        setTimeout(() => {
+            lockScreen.style.display = 'none';
+            letterContent.classList.add('active');
+        }, 400);
+    } else {
+        errorMsg.classList.add('visible');
+        setTimeout(() => errorMsg.classList.remove('visible'), 2500);
+    }
+}
+
 function spawnHeart(e) {
     const card = document.getElementById('card');
     const rect = card.getBoundingClientRect();
